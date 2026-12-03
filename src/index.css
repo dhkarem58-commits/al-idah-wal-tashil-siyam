@@ -1,0 +1,144 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* 1. KFGQPC Uthmanic Script HAFS (مصحف المدينة النبوية) */
+@font-face {
+  font-family: "KFGQPC Uthmanic Script HAFS";
+  src: url("https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/fonts/uthmanic-hafs1-ver09.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 2. Sakkal Majalla (native local font on Windows, graceful Amiri/Tajawal fallback elsewhere) */
+@font-face {
+  font-family: "Sakkal Majalla";
+  src: local("Sakkal Majalla"), local("SakkalMajalla"), local("Majalla");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Sakkal Majalla";
+  src: local("Sakkal Majalla Bold"), local("SakkalMajallaBold"), local("Majalla Bold");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Tajawal", system-ui, -apple-system, sans-serif;
+  --font-serif: "Sakkal Majalla", "Majalla", "Amiri", "Tajawal", serif;
+  --font-matn: "Sakkal Majalla", "Majalla", "Amiri", "Tajawal", serif;
+  --font-quran: "KFGQPC Uthmanic Script HAFS", "Amiri", serif;
+
+  /* Authentic Original PDF Visual Identity Tokens */
+  --color-pdf-canvas: #F3F7F9;
+  --color-pdf-surface: #FFFFFF;
+  --color-pdf-cyan: #1497A6;
+  --color-pdf-cyan-bright: #00A5B8;
+  --color-pdf-cyan-soft: #E5F6F8;
+  --color-pdf-cyan-pale: #EFF9FA;
+  --color-pdf-cyan-border: #8CD8E3;
+  --color-pdf-olive: #8F9919;
+  --color-pdf-olive-deep: #747D12;
+  --color-pdf-olive-soft: #F2F5E1;
+  --color-pdf-olive-border: #D4E49C;
+  --color-pdf-slate: #4E5D6C;
+  --color-pdf-ink: #24323D;
+  --color-pdf-badge: #E2E7EC;
+
+  /* Dark Mode Slate-Teal Adaptation */
+  --color-nocturne: #0B161B;
+  --color-nocturne-surface: #112028;
+  --color-nocturne-elevated: #182C36;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+}
+
+.font-tajawal {
+  font-family: var(--font-sans);
+}
+
+.font-matn {
+  font-family: var(--font-matn);
+}
+
+.font-quran {
+  font-family: var(--font-quran);
+  line-height: 2.15;
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+
+/* Editorial Quranic & Hadith callout styling */
+.scripture-verse {
+  font-family: var(--font-quran);
+  line-height: 2.15;
+}
+
+/* Authentic faint chevron/zigzag page watermark from the original PDF */
+.pdf-chevron-bg {
+  background-image: url("data:image/svg+xml,%3Csvg width='64' height='36' viewBox='0 0 64 36' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 24 L16 12 L32 24 L48 12 L64 24' fill='none' stroke='%231497A6' stroke-opacity='0.045' stroke-width='1.1'/%3E%3C/svg%3E");
+}
+
+.dark .pdf-chevron-bg {
+  background-image: url("data:image/svg+xml,%3Csvg width='64' height='36' viewBox='0 0 64 36' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 24 L16 12 L32 24 L48 12 L64 24' fill='none' stroke='%2338C6D6' stroke-opacity='0.055' stroke-width='1.1'/%3E%3C/svg%3E");
+}
+
+/* Bottom chevron double-wave border matching original PDF footer */
+.pdf-bottom-wave {
+  background-image: url("data:image/svg+xml,%3Csvg width='96' height='34' viewBox='0 0 96 34' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 28 L24 6 L48 28 L72 6 L96 28' fill='none' stroke='%238CD8E3' stroke-opacity='0.6' stroke-width='1.2'/%3E%3Cpath d='M0 33 L24 14 L48 33 L72 14 L96 33' fill='none' stroke='%23D4E49C' stroke-opacity='0.7' stroke-width='1.1'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: bottom center;
+}
+
+.dark .pdf-bottom-wave {
+  background-image: url("data:image/svg+xml,%3Csvg width='96' height='34' viewBox='0 0 96 34' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 28 L24 6 L48 28 L72 6 L96 28' fill='none' stroke='%2338C6D6' stroke-opacity='0.28' stroke-width='1.2'/%3E%3Cpath d='M0 33 L24 14 L48 33 L72 14 L96 33' fill='none' stroke='%23C5D142' stroke-opacity='0.25' stroke-width='1.1'/%3E%3C/svg%3E");
+}
+
+/* Keep legacy class alias mapped to chevron bg */
+.islamic-pattern-bg {
+  background-image: url("data:image/svg+xml,%3Csvg width='64' height='36' viewBox='0 0 64 36' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 24 L16 12 L32 24 L48 12 L64 24' fill='none' stroke='%231497A6' stroke-opacity='0.045' stroke-width='1.1'/%3E%3C/svg%3E");
+}
+
+.dark .islamic-pattern-bg {
+  background-image: url("data:image/svg+xml,%3Csvg width='64' height='36' viewBox='0 0 64 36' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 24 L16 12 L32 24 L48 12 L64 24' fill='none' stroke='%2338C6D6' stroke-opacity='0.055' stroke-width='1.1'/%3E%3C/svg%3E");
+}
+
+/* Custom sleek scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(20, 151, 166, 0.25);
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(56, 198, 214, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
