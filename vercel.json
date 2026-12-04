@@ -2,6 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "installCommand": "npm install --legacy-peer-deps",
-  "buildCommand": "mkdir -p src/assets/images public/assets/aistudio && curl -sSL -o src/assets/images/crescent_sighting_horizon_1796330181343.jpg https://github.com/dhkarem58-commits/al-idah-wal-tashil-siyam/releases/download/assets/crescent_sighting_horizon_1796330181343.jpg && curl -sSL -o public/assets/aistudio/_______________________________________________c762ad4a.pdf https://github.com/dhkarem58-commits/al-idah-wal-tashil-siyam/releases/download/assets/_______________________________________________c762ad4a.pdf && npm run build",
+  "buildCommand": "sh scripts/fetch-assets.sh && npm run build",
   "outputDirectory": "dist"
 }
