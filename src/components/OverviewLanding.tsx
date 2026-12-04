@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   NotebookPen,
+  Network,
 } from 'lucide-react';
 import { UnitSection } from '../types/content';
 import { ALL_MATN_TOC_ITEMS } from '../data/matnPages';
@@ -18,6 +19,7 @@ interface OverviewLandingProps {
   quizScores: Record<string, { score: number; total: number }>;
   onOpenMatnPage: (page: number) => void;
   onOpenSlidePage: (page: number) => void;
+  onOpenMindMaps: (mapId?: string) => void;
   onOpenMotionStudio: () => void;
   onSelectUnit: (unitId: string) => void;
 }
@@ -27,6 +29,7 @@ export function OverviewLanding({
   quizScores,
   onOpenMatnPage,
   onOpenSlidePage,
+  onOpenMindMaps,
   onOpenMotionStudio,
   onSelectUnit,
 }: OverviewLandingProps) {
@@ -118,6 +121,15 @@ export function OverviewLanding({
 
             <button
               type="button"
+              onClick={() => onOpenMindMaps('map-master')}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#5C6985] hover:bg-[#49556E] text-white font-bold text-sm shadow-sm transition-colors cursor-pointer"
+            >
+              <Network className="w-4 h-4" />
+              <span>الخرائط الذهنية (١٠ خرائط)</span>
+            </button>
+
+            <button
+              type="button"
               onClick={onOpenMotionStudio}
               className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#F2F5E1] dark:bg-[#1B2B1C] hover:bg-[#E7EECE] text-[#747D12] dark:text-[#C5D142] border border-[#D4E49C] dark:border-[#8F9919]/40 font-bold text-sm transition-colors cursor-pointer"
             >
@@ -128,69 +140,76 @@ export function OverviewLanding({
 
           {/* Clean Metadata Summary Line (Zero-Pill Discipline) */}
           <p className="text-xs font-semibold text-[#5E6B76] dark:text-[#9CB4BE] pt-1">
-            ٧١ صفحة متن بالحواشي والتخريجات · ٢١٨ شريحة حرفية للتدريس الصفي · ٥٨ مسألة فقهية · ١٣ مشهد موشن جرافيك · اختبارات مراجعة
+            ٧١ صفحة متن بالحواشي · ٢١٨ شريحة حرفية · ١٠ خرائط ذهنية تفاعلية · ١٣ مشهد موشن جرافيك · اختبارات مراجعة
           </p>
         </div>
 
         <div className="h-9 pdf-bottom-wave relative z-10" />
       </motion.section>
 
-      {/* 4 Workspace Gateway Cards */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* 5 Workspace Gateway Cards (including Interactive Mind Maps) */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
         {[
           {
-            title: 'قراءة المتن الأصلي (٧١ ص)',
-            desc: 'التقديم والمقدمة ومتن الصيام والاعتكاف بحواشيه، بوضعي التصفح الصفحي والمستمر ودفتر الملاحظات ص ٦٩.',
+            title: 'قراءة المتن (٧١ ص)',
+            desc: 'التقديم والمقدمة ومتن الصيام والاعتكاف بحواشيه بوضعي الصفحي والمستمر.',
             icon: BookText,
-            accent: 'cyan',
+            accent: 'cyan' as const,
             action: () => onOpenMatnPage(11),
-            cta: 'افتح كتاب الصيام ص ١١',
+            cta: 'افتح ص ١١',
           },
           {
-            title: 'الشرائح الحرفية (٢١٨ شريحة)',
-            desc: 'النص الأصلي الكامل للعرض التقديمي دون تعديل للقراءة المباشرة على الطلبة مع تكبير الخط ومعاينة PDF.',
+            title: 'الشرائح (٢١٨ شريحة)',
+            desc: 'النص الأصلي الكامل للعرض التقديمي دون تعديل للقراءة المباشرة على الطلبة.',
             icon: Presentation,
-            accent: 'cyan',
+            accent: 'cyan' as const,
             action: () => onOpenSlidePage(2),
-            cta: 'ابدأ العرض الصفي',
+            cta: 'ابدأ العرض',
           },
           {
-            title: 'الموشن جرافيك (١٣ مشهداً)',
-            desc: 'تصوير تفاعلي للفجر المستطيل والمستطير، الهلال، السفر، المفطرات، الكفارة، وحدود المسجد في الاعتكاف.',
+            title: 'الخرائط الذهنية (١٠)',
+            desc: 'خرائط شعاعية تفاعلية بأسلوب الروض المربع مع التركيز والاستذكار والربط بالمتن.',
+            icon: Network,
+            accent: 'slate' as const,
+            action: () => onOpenMindMaps('map-master'),
+            cta: 'افتح الخرائط',
+          },
+          {
+            title: 'الموشن (١٣ مشهداً)',
+            desc: 'تصوير حركي للفجر المستطير والهلال والسفر والمفطرات والكفارة وحدود المسجد.',
             icon: Sparkles,
-            accent: 'olive',
+            accent: 'olive' as const,
             action: onOpenMotionStudio,
-            cta: 'استكشف المشاهد الـ ١٣',
+            cta: 'استكشف المشاهد',
           },
           {
             title: 'المراجعة والاختبارات',
-            desc: `أبواب ميسّرة مع بطاقات مقارنة آراء العلماء واختبارات قصيرة (${toArabicDigits(completedQuizzes)} / ${toArabicDigits(units.length)} منجزة).`,
+            desc: `أبواب ميسّرة مع مقارنات العلماء واختبارات (${toArabicDigits(completedQuizzes)} / ${toArabicDigits(units.length)} منجزة).`,
             icon: GraduationCap,
-            accent: 'olive',
+            accent: 'olive' as const,
             action: () => onSelectUnit(units[0].id),
             cta: 'ابدأ المراجعة',
           },
         ].map((card) => {
           const Icon = card.icon;
-          const isCyan = card.accent === 'cyan';
+          const iconBg =
+            card.accent === 'cyan'
+              ? 'bg-[#E5F6F8] dark:bg-[#15323E] text-[#1497A6] dark:text-[#4AD7E8]'
+              : card.accent === 'slate'
+              ? 'bg-[#ECEFF4] dark:bg-[#1E2B3A] text-[#5C6985] dark:text-[#9CB0CE]'
+              : 'bg-[#F2F5E1] dark:bg-[#1B2B1C] text-[#8F9919] dark:text-[#C5D142]';
           return (
             <button
               key={card.title}
               type="button"
               onClick={card.action}
-              className="group text-right p-5 rounded-2xl bg-white dark:bg-[#112028] border border-[#8CD8E3]/55 dark:border-[#38C6D6]/25 hover:border-[#1497A6] dark:hover:border-[#38C6D6] shadow-xs transition-all flex flex-col justify-between gap-4 cursor-pointer"
+              className="group text-right p-4 rounded-2xl bg-white dark:bg-[#112028] border border-[#8CD8E3]/55 dark:border-[#38C6D6]/25 hover:border-[#1497A6] dark:hover:border-[#38C6D6] shadow-xs transition-all flex flex-col justify-between gap-3.5 cursor-pointer"
             >
-              <div className="space-y-2.5">
-                <div
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                    isCyan
-                      ? 'bg-[#E5F6F8] dark:bg-[#15323E] text-[#1497A6] dark:text-[#4AD7E8]'
-                      : 'bg-[#F2F5E1] dark:bg-[#1B2B1C] text-[#8F9919] dark:text-[#C5D142]'
-                  }`}
-                >
+              <div className="space-y-2">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${iconBg}`}>
                   <Icon className="w-5 h-5" />
                 </div>
-                <h2 className="text-base font-extrabold text-[#24323D] dark:text-[#EDF4F6] group-hover:text-[#1497A6] dark:group-hover:text-[#4AD7E8] transition-colors">
+                <h2 className="text-sm font-extrabold text-[#24323D] dark:text-[#EDF4F6] group-hover:text-[#1497A6] dark:group-hover:text-[#4AD7E8] transition-colors">
                   {card.title}
                 </h2>
                 <p className="text-xs leading-relaxed text-[#5E6B76] dark:text-[#9CB4BE]">

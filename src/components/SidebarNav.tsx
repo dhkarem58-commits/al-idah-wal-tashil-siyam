@@ -1,4 +1,4 @@
-import { BookOpen, BookText, CheckCircle2, Home, Presentation, Sparkles, X } from 'lucide-react';
+import { BookOpen, BookText, CheckCircle2, Home, Network, Presentation, Sparkles, X } from 'lucide-react';
 import { UnitSection } from '../types/content';
 import { MATN_CHAPTER_GROUPS } from '../data/matnPages';
 import { toArabicDigits } from '../utils/arabicText';
@@ -6,7 +6,7 @@ import { toArabicDigits } from '../utils/arabicText';
 interface SidebarNavProps {
   units: UnitSection[];
   activeUnitId: string;
-  activeViewMode: 'overview' | 'matn' | 'presentation' | 'motion' | 'chapter';
+  activeViewMode: 'overview' | 'matn' | 'presentation' | 'mindmaps' | 'motion' | 'chapter';
   currentMatnPage: number;
   quizScores: Record<string, { score: number; total: number }>;
   mobileOpen: boolean;
@@ -14,6 +14,7 @@ interface SidebarNavProps {
   onGoOverview: () => void;
   onOpenMatnPage: (page: number) => void;
   onOpenSlidePage: (page: number) => void;
+  onOpenMindMaps: (mapId?: string) => void;
   onOpenMotionStudio: () => void;
   onSelectUnit: (unitId: string) => void;
 }
@@ -29,6 +30,7 @@ export function SidebarNav({
   onGoOverview,
   onOpenMatnPage,
   onOpenSlidePage,
+  onOpenMindMaps,
   onOpenMotionStudio,
   onSelectUnit,
 }: SidebarNavProps) {
@@ -107,6 +109,22 @@ export function SidebarNav({
           >
             <Presentation className="w-4 h-4 shrink-0" />
             <span>الشرائح الأصلية (٢١٨ شريحة)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              onOpenMindMaps('map-master');
+              onCloseMobile();
+            }}
+            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+              activeViewMode === 'mindmaps'
+                ? 'bg-[#5C6985] text-white'
+                : 'text-[#455168] dark:text-[#C4D2E5] hover:bg-[#ECEFF4] dark:hover:bg-[#1E2B3A]'
+            }`}
+          >
+            <Network className="w-4 h-4 shrink-0" />
+            <span>الخرائط الذهنية (١٠ خرائط)</span>
           </button>
 
           <button

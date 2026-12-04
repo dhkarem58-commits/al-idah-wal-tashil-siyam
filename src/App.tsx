@@ -12,20 +12,22 @@ import {
   Home,
   Type,
   BookOpenCheck,
+  Network,
 } from 'lucide-react';
 import { ALL_UNITS, BOOK_METADATA } from './data';
 import { ALL_VERBATIM_SLIDES } from './data/verbatimSlides';
-import { BookmarkItem } from './types/content';
+import { BookmarkItem, InteractiveWidgetType } from './types/content';
 import { OverviewLanding } from './components/OverviewLanding';
 import { SidebarNav } from './components/SidebarNav';
 import { MatnReaderView } from './components/MatnReaderView';
 import { PresentationDeck } from './components/PresentationDeck';
+import { MindMapStudioView } from './components/mindmap/MindMapStudioView';
 import { MotionStudioView } from './components/MotionStudioView';
 import { ChapterView } from './components/ChapterView';
 import { SearchModal } from './components/SearchModal';
 import { BookmarksDrawer } from './components/BookmarksDrawer';
 
-type ViewMode = 'overview' | 'matn' | 'presentation' | 'motion' | 'chapter';
+type ViewMode = 'overview' | 'matn' | 'presentation' | 'mindmaps' | 'motion' | 'chapter';
 type FontScale = 'normal' | 'large' | 'xlarge';
 
 const STORAGE_KEYS = {
@@ -35,6 +37,7 @@ const STORAGE_KEYS = {
   activeUnit: 'siyam_active_unit_v1',
   matnPage: 'siyam_matn_page_v1',
   slidePage: 'siyam_slide_page_v1',
+  mindMapId: 'siyam_mindmap_id_v1',
 };
 
 export default function App() {
@@ -78,6 +81,18 @@ export default function App() {
     }
     return ALL_UNITS[0].id;
   });
+
+  const [activeMindMapId, setActiveMindMapId] = useState<string>(() => {
+    try {
+      return localStorage.getItem(STORAGE_KEYS.mindMapId) || 'map-master';
+    } catch {
+      return 'map-master';
+    }
+  });
+
+  const [activeMotionWidget, setActiveMotionWidget] = useState<InteractiveWidgetType | undefined>(
+    undefined
+  );
 
   const [fontScale, setFontScale] = useState<FontScale>('normal');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -153,6 +168,14 @@ export default function App() {
     }
   }, [slidePage]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.mindMapId, activeMindMapId);
+    } catch {
+      // ignore
+    }
+  }, [activeMindMapId]);
+
   // Global "/" shortcut for search
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -207,6 +230,18 @@ export default function App() {
     handleOpenSlidePage(found ? found.page : 1);
   };
 
+  const handleOpenMindMaps = (mapId?: string) => {
+    if (mapId) setActiveMindMapId(mapId);
+    setViewMode('mindmaps');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenMotionWidget = (widget: InteractiveWidgetType) => {
+    setActiveMotionWidget(widget);
+    setViewMode('motion');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleSelectUnit = (unitId: string, issueId?: string) => {
     setActiveUnitId(unitId);
     setViewMode('chapter');
@@ -245,7 +280,7 @@ export default function App() {
       ? Math.round((slidePage / ALL_VERBATIM_SLIDES.length) * 100)
       : viewMode === 'chapter'
       ? Math.round(((activeUnitIndex + 1) / ALL_UNITS.length) * 100)
-      : viewMode === 'motion'
+      : viewMode === 'motion' || viewMode === 'mindmaps'
       ? 100
       : Math.round((Object.keys(quizScores).length / ALL_UNITS.length) * 100);
 
@@ -301,6 +336,7 @@ export default function App() {
               { id: 'overview', label: 'الغلاف', icon: Home },
               { id: 'matn', label: 'المتن ٧١ص', icon: BookText },
               { id: 'presentation', label: 'الشرائح ٢١٨', icon: Presentation },
+              { id: 'mindmaps', label: 'الخرائط ١٠', icon: Network },
               { id: 'motion', label: 'الموشن ١٣', icon: Sparkles },
               { id: 'chapter', label: 'المراجعة', icon: GraduationCap },
             ].map((tab) => {
@@ -320,6 +356,8 @@ export default function App() {
                     active
                       ? tab.id === 'motion'
                         ? 'bg-[#8F9919] text-white shadow-xs'
+                        : tab.id === 'mindmaps'
+                        ? 'bg-[#5C6985] text-white shadow-xs'
                         : 'bg-[#1497A6] text-white shadow-xs'
                       : 'text-[#4E5D6C] hover:text-[#1497A6] dark:text-[#9CB4BE] dark:hover:text-[#EDF4F6]'
                   }`}
@@ -405,11 +443,23 @@ export default function App() {
             bookmarkedIds={bookmarkedIds}
             onToggleBookmark={handleToggleBookmark}
             onJumpToMatnPage={handleOpenMatnPage}
+            onOpenMindMap={(mapId) => handleOpenMindMaps(mapId)}
+          />
+        </main>
+      ) : viewMode === 'mindmaps' ? (
+        <main className="flex-1 max-w-[1560px] w-full mx-auto p-3 sm:p-5 pdf-chevron-bg">
+          <MindMapStudioView
+            activeMapId={activeMindMapId}
+            onChangeMapId={setActiveMindMapId}
+            onJumpToMatnPage={handleOpenMatnPage}
+            onJumpToSlidePage={handleOpenSlidePage}
+            onOpenMotionWidget={handleOpenMotionWidget}
           />
         </main>
       ) : viewMode === 'motion' ? (
         <main className="flex-1 max-w-[1440px] w-full mx-auto p-4 sm:p-6 pdf-chevron-bg">
           <MotionStudioView
+            initialWidget={activeMotionWidget}
             onJumpToMatnPage={handleOpenMatnPage}
             onJumpToSlidePage={handleOpenSlidePage}
           />
@@ -430,6 +480,7 @@ export default function App() {
             }}
             onOpenMatnPage={handleOpenMatnPage}
             onOpenSlidePage={handleOpenSlidePage}
+            onOpenMindMaps={handleOpenMindMaps}
             onOpenMotionStudio={() => {
               setViewMode('motion');
               window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -449,6 +500,7 @@ export default function App() {
                   quizScores={quizScores}
                   onOpenMatnPage={handleOpenMatnPage}
                   onOpenSlidePage={handleOpenSlidePage}
+                  onOpenMindMaps={handleOpenMindMaps}
                   onOpenMotionStudio={() => {
                     setViewMode('motion');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -462,6 +514,7 @@ export default function App() {
                   bookmarkedIds={bookmarkedIds}
                   onToggleBookmark={handleToggleBookmark}
                   onJumpToSlide={handleOpenSlidePage}
+                  onOpenMindMap={(mapId) => handleOpenMindMaps(mapId)}
                 />
               ) : (
                 <ChapterView
@@ -504,6 +557,7 @@ export default function App() {
         onSelectUnit={(unitId, issueId) => handleSelectUnit(unitId, issueId)}
         onSelectMatnPage={handleOpenMatnPage}
         onSelectSlidePage={handleOpenSlidePage}
+        onSelectMindMap={(mapId) => handleOpenMindMaps(mapId)}
       />
 
       {/* Saved Bookmarks Drawer */}

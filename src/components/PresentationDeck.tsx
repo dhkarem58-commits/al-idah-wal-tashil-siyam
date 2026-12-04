@@ -11,11 +11,13 @@ import {
   Type,
   Bookmark,
   X,
+  Network,
 } from 'lucide-react';
 import {
   ALL_VERBATIM_SLIDES,
   ORIGINAL_SECTIONS,
 } from '../data/verbatimSlides';
+import { getMindMapIdForSlidePage } from '../data/mindMaps';
 import { BookmarkItem, VerbatimSlide } from '../types/content';
 import { RichArabicText, toArabicDigits } from '../utils/arabicText';
 import { WidgetRenderer } from './widgets/WidgetRenderer';
@@ -27,6 +29,7 @@ interface PresentationDeckProps {
   bookmarkedIds: Set<string>;
   onToggleBookmark: (item: BookmarkItem) => void;
   onJumpToMatnPage: (matnPage: number) => void;
+  onOpenMindMap: (mapId: string) => void;
 }
 
 type DeckFontScale = 'normal' | 'projector' | 'huge';
@@ -59,6 +62,7 @@ export function PresentationDeck({
   bookmarkedIds,
   onToggleBookmark,
   onJumpToMatnPage,
+  onOpenMindMap,
 }: PresentationDeckProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [fontScale, setFontScale] = useState<DeckFontScale>('projector');
@@ -212,6 +216,16 @@ export function PresentationDeck({
           >
             <FileText className="w-3.5 h-3.5" />
             <span className="hidden md:inline">صورة PDF</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onOpenMindMap(getMindMapIdForSlidePage(slide.page))}
+            title="فتح الخريطة الذهنية التفاعلية لهذا الباب"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#ECEFF4] dark:bg-[#1E2B3A] hover:bg-[#DFE5EE] text-[#455168] dark:text-[#C4D2E5] border border-[#C6D0DF] dark:border-[#394E66] text-xs font-bold cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <Network className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">خريطة الباب</span>
           </button>
 
           <button

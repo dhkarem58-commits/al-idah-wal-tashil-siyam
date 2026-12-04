@@ -1,18 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Search, X, BookText, Presentation, BookOpen } from 'lucide-react';
+import { Search, X, BookText, Presentation, BookOpen, Network } from 'lucide-react';
 import { UnitSection } from '../types/content';
 import { MATN_PAGES } from '../data/matnPages';
 import { ALL_VERBATIM_SLIDES } from '../data/verbatimSlides';
+import { FLATTENED_MIND_MAP_NODES } from '../data/mindMaps';
 import { toArabicDigits } from '../utils/arabicText';
 
 interface SearchResult {
   id: string;
-  source: 'matn' | 'slide' | 'issue' | 'unit';
+  source: 'matn' | 'slide' | 'mindmap' | 'issue' | 'unit';
   title: string;
   subtitle: string;
   snippet: string;
   matnPage?: number;
   slidePage?: number;
+  mapId?: string;
   unitId?: string;
   issueId?: string;
 }
@@ -24,6 +26,7 @@ interface SearchModalProps {
   onSelectUnit: (unitId: string, issueId?: string) => void;
   onSelectMatnPage: (page: number) => void;
   onSelectSlidePage: (page: number) => void;
+  onSelectMindMap: (mapId: string) => void;
 }
 
 function normalizeArabic(str: string): string {
@@ -42,9 +45,10 @@ export function SearchModal({
   onSelectUnit,
   onSelectMatnPage,
   onSelectSlidePage,
+  onSelectMindMap,
 }: SearchModalProps) {
   const [query, setQuery] = useState('');
-  const [scope, setScope] = useState<'all' | 'matn' | 'slide' | 'review'>('all');
+  const [scope, setScope] = useState<'all' | 'matn' | 'slide' | 'mindmap' | 'review'>('all');
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -111,6 +115,28 @@ export function SearchModal({
           });
         }
         if (found.length >= 65) break;
+      }
+    }
+
+    // 2.5 Search all 10 Interactive Mind Maps & nodes
+    if (scope === 'all' || scope === 'mindmap') {
+      const seenMapNode = new Set<string>();
+      for (const entry of FLATTENED_MIND_MAP_NODES) {
+        const text = `${entry.mapTitle} ${entry.label} ${entry.detail}`;
+        if (normalizeArabic(text).includes(q)) {
+          const dedupKey = `${entry.mapId}:${entry.nodeId}`;
+          if (seenMapNode.has(dedupKey)) continue;
+          seenMapNode.add(dedupKey);
+          found.push({
+            id: `mm-${dedupKey}`,
+            source: 'mindmap',
+            title: `خريطة ذهنية: ${entry.label}`,
+            subtitle: entry.mapTitle,
+            snippet: (entry.detail || entry.mapTitle).slice(0, 140),
+            mapId: entry.mapId,
+          });
+        }
+        if (found.length >= 80) break;
       }
     }
 
@@ -184,6 +210,7 @@ export function SearchModal({
               { id: 'all', label: 'الكل' },
               { id: 'matn', label: 'المتن والحواشي (٧١ص)' },
               { id: 'slide', label: 'الشرائح (٢١٨)' },
+              { id: 'mindmap', label: 'الخرائط الذهنية (١٠)' },
               { id: 'review', label: 'المسائل والمراجعة' },
             ].map((s) => (
               <button
@@ -223,6 +250,7 @@ export function SearchModal({
                 onClick={() => {
                   if (r.source === 'matn' && r.matnPage) onSelectMatnPage(r.matnPage);
                   else if (r.source === 'slide' && r.slidePage) onSelectSlidePage(r.slidePage);
+                  else if (r.source === 'mindmap' && r.mapId) onSelectMindMap(r.mapId);
                   else if (r.unitId) onSelectUnit(r.unitId, r.issueId);
                   onClose();
                 }}
@@ -234,6 +262,8 @@ export function SearchModal({
                       <BookText className="w-3.5 h-3.5 text-[#1497A6] shrink-0" />
                     ) : r.source === 'slide' ? (
                       <Presentation className="w-3.5 h-3.5 text-[#8F9919] shrink-0" />
+                    ) : r.source === 'mindmap' ? (
+                      <Network className="w-3.5 h-3.5 text-[#5C6985] dark:text-[#9CB0CE] shrink-0" />
                     ) : (
                       <BookOpen className="w-3.5 h-3.5 text-[#1497A6] shrink-0" />
                     )}

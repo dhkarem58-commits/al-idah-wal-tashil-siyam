@@ -15,6 +15,7 @@ import {
   Check,
   Trash2,
   X,
+  Network,
 } from 'lucide-react';
 import {
   MATN_PAGES,
@@ -22,6 +23,7 @@ import {
   MATN_TOC_PAGE_70,
   MATN_TOC_PAGE_71,
 } from '../data/matnPages';
+import { getMindMapIdForMatnPage } from '../data/mindMaps';
 import { BookmarkItem, MatnBlock, MatnPage } from '../types/content';
 import { RichArabicText, toArabicDigits } from '../utils/arabicText';
 import { WidgetRenderer } from './widgets/WidgetRenderer';
@@ -35,6 +37,7 @@ interface MatnReaderViewProps {
   bookmarkedIds: Set<string>;
   onToggleBookmark: (item: BookmarkItem) => void;
   onJumpToSlide: (slidePage: number) => void;
+  onOpenMindMap: (mapId: string) => void;
 }
 
 const NOTES_STORAGE_KEY = 'siyam_matn_page69_notes_v1';
@@ -45,6 +48,7 @@ export function MatnReaderView({
   bookmarkedIds,
   onToggleBookmark,
   onJumpToSlide,
+  onOpenMindMap,
 }: MatnReaderViewProps) {
   const [layoutMode, setLayoutMode] = useState<ReaderLayoutMode>('paginated');
   const [fontScale, setFontScale] = useState<MatnFontScale>('normal');
@@ -750,6 +754,16 @@ export function MatnReaderView({
               <span>{showMotion ? 'إخفاء الموشن' : 'موشن توضيحي'}</span>
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={() => onOpenMindMap(getMindMapIdForMatnPage(activePageObj.page))}
+            title="فتح الخريطة الذهنية التفاعلية لهذا الباب"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#ECEFF4] dark:bg-[#1E2B3A] hover:bg-[#DFE5EE] text-[#455168] dark:text-[#C4D2E5] border border-[#C6D0DF] dark:border-[#394E66] text-xs font-bold cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <Network className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">خريطة الباب</span>
+          </button>
 
           {activePageObj.slidePage && (
             <button

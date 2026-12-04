@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Sparkles, BookText, Presentation, ArrowLeft } from 'lucide-react';
 import { MOTION_GRAPHICS_CATALOG } from '../data/verbatimSlides';
@@ -21,6 +21,13 @@ export function MotionStudioView({
   const [activeId, setActiveId] = useState<InteractiveWidgetType>(
     initialWidget ?? MOTION_GRAPHICS_CATALOG[0].id
   );
+
+  useEffect(() => {
+    if (initialWidget) {
+      setActiveId(initialWidget);
+      setFilterBook('all');
+    }
+  }, [initialWidget]);
 
   const filtered = MOTION_GRAPHICS_CATALOG.filter(
     (m) => filterBook === 'all' || m.book === filterBook
